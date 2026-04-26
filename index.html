@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+  <title>✨ 手语沟通板 · 双文件夹支持</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #eef3f7;
+      padding: 16px 12px 30px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .mode-btn {
+      flex: 1;
+      background: #ffffff;
+      border: 4px solid #b0c7da;
+      border-radius: 60px;
+      padding: 18px 6px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      text-align: center;
+      color: #003153;
+      box-shadow: 0 6px 0 #8da3b5;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.05s linear;
+    }
+    .mode-btn.active {
+      background: #2a7f9c;
+      border-color: #0a4b63;
+      color: white;
+      box-shadow: 0 6px 0 #0d3f52;
+    }
+    .mode-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #8da3b5;
+    }
+    .search-area {
+      background: white;
+      border-radius: 50px;
+      padding: 6px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 3px solid #b6cee2;
+    }
+    .search-icon {
+      font-size: 2.4rem;
+    }
+    .search-input {
+      flex: 1;
+      border: none;
+      font-size: 1.8rem;
+      padding: 14px 0;
+      outline: none;
+      background: transparent;
+    }
+    .clear-search {
+      background: none;
+      border: none;
+      font-size: 2.2rem;
+      cursor: pointer;
+      color: #777;
+      padding: 6px;
+    }
+    .suggestions {
+      background: white;
+      border-radius: 40px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: -8px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+      border: 1px solid #c0d6e8;
+    }
+    .suggestion-item {
+      padding: 14px 22px;
+      font-size: 1.8rem;
+      border-bottom: 1px solid #d9e7f2;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .suggestion-item:active {
+      background: #d9ecff;
+    }
+    .sug-media {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      font-size: 3rem;
+      text-align: center;
+    }
+    .sug-word {
+      font-weight: 700;
+      color: #003057;
+    }
+    .sug-category {
+      margin-left: auto;
+      font-size: 1.4rem;
+      color: #2a7f9c;
+    }
+    .display-area {
+      background: white;
+      border-radius: 48px;
+      padding: 24px 18px;
+      margin-bottom: 16px;
+      border: 5px solid #9fbcd0;
+      min-height: 180px;
+    }
+    #deafDisplay {
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: #003153;
+      text-align: center;
+      word-break: break-word;
+    }
+    .normal-signs-area,
+    .normal-words-area {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px 24px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .normal-words-area {
+      margin-bottom: 0;
+      margin-top: 12px;
+      border-top: 2px dashed #c7ddec;
+      padding-top: 22px;
+    }
+    .sign-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f9fbfe;
+      border-radius: 56px;
+      padding: 12px 22px;
+      min-width: 100px;
+      border: 2px solid #e2eef9;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .sign-item img {
+      max-width: 110px;
+      max-height: 110px;
+      object-fit: contain;
+      display: block;
+    }
+    .sign-item span {
+      font-size: 6rem;
+      line-height: 1.2;
+      display: block;
+    }
+    .word-item {
+      background: #e4f0fa;
+      padding: 10px 24px;
+      border-radius: 60px;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #003153;
+      border: 1px solid #bbd4ec;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      letter-spacing: 1px;
+    }
+    .empty-hint {
+      font-size: 2rem;
+      color: #7c9bb3;
+      background: #f0f6fc;
+      padding: 16px 28px;
+      border-radius: 50px;
+      display: inline-block;
+    }
+    .selected-word-panel {
+      background: #ffffffdb;
+      backdrop-filter: blur(4px);
+      border-radius: 56px;
+      padding: 20px 24px;
+      margin: 20px 0 18px;
+      border: 4px solid #8fb2cc;
+      box-shadow: 0 6px 0 #6e8fa8;
+    }
+    .panel-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a4b65;
+      margin-bottom: 14px;
+      letter-spacing: 2px;
+    }
+    .current-word-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 110px;
+    }
+    #currentWordImg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+    }
+    #currentWordImg img {
+      max-width: 130px;
+      max-height: 130px;
+      border-radius: 24px;
+      object-fit: contain;
+    }
+    .current-word-emoji {
+      font-size: 6.5rem;
+      line-height: 1.2;
+    }
+    #currentWordText {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #00263b;
+      word-break: break-word;
+    }
+    .placeholder-tip {
+      color: #5f7e97;
+      font-size: 2rem;
+    }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .action-left {
+      display: flex;
+      gap: 12px;
+    }
+    .action-right {
+      display: flex;
+      gap: 12px;
+    }
+    .action-btn {
+      background: #ffb74d;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #3e2723;
+      box-shadow: 0 5px 0 #e67e22;
+      cursor: pointer;
+      transition: 0.05s linear;
+      border: 2px solid #ffe0b2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn.active {
+      background: #2a7f9c;
+      color: white;
+      box-shadow: 0 5px 0 #0d3f52;
+      border-color: #9bc2db;
+    }
+    .action-btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+    #favoriteBtn {
+      background: #5caece;
+      color: white;
+      box-shadow: 0 5px 0 #2c6f8f;
+      border-color: #bde1f5;
+    }
+    #favoriteBtn.active {
+      background: #ffb74d;
+      color: #3e2723;
+      box-shadow: 0 5px 0 #e67e22;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #d9e9fa;
+      border-radius: 60px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+    }
+    .quick-link {
+      background: white;
+      border: none;
+      border-radius: 60px;
+      padding: 12px 26px;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #003057;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid #b4cee5;
+    }
+    .quick-link:active {
+      transform: scale(0.96);
+    }
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .cat-btn {
+      flex: 1 0 calc(25% - 12px);
+      background: white;
+      border: 3px solid #b3c9db;
+      border-radius: 60px;
+      padding: 12px 4px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #003057;
+      text-align: center;
+      box-shadow: 0 4px 0 #8fa5b5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .cat-btn.active {
+      background: #2a7f9c;
+      border-color: #0d4b63;
+      color: white;
+      box-shadow: 0 4px 0 #0d3f52;
+    }
+    .cat-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #8fa5b5;
+    }
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+    .hand-card {
+      flex: 1 0 calc(33.33% - 18px);
+      background: #fff;
+      border-radius: 48px;
+      padding: 20px 6px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 4px solid #c2d6e7;
+      box-shadow: 0 8px 0 #9bb0c0;
+      cursor: pointer;
+      transition: 0.05s;
+    }
+    .hand-card:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #9bb0c0;
+      background: #eaf3fd;
+    }
+    .hand-card .card-media {
+      max-width: 110px;
+      max-height: 110px;
+      font-size: 5.5rem;
+      margin-bottom: 12px;
+      object-fit: contain;
+    }
+    .hand-card .word {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #002b44;
+      text-align: center;
+      background: #f1f8ff;
+      padding: 6px 12px;
+      border-radius: 40px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @keyframes flash {
+      0% { background: #ffecb3; border-color: #ffa000; }
+      50% { background: #ffe082; border-color: #ff8f00; }
+      100% { background: #fff; border-color: #c2d6e7; }
+    }
+    .highlight-card {
+      animation: flash 0.8s ease-in-out 2;
+    }
+    .info-text {
+      font-size: 1.6rem;
+      color: #1e4f66;
+      text-align: center;
+      margin: 18px 0 8px;
+    }
+    @media (max-width: 580px) {
+      .mode-btn { font-size: 1.8rem; padding: 12px 4px; }
+      .cat-btn { flex: 1 0 calc(33.33% - 10px); font-size: 1.4rem; }
+      .hand-card { flex: 1 0 calc(50% - 18px); }
+      .hand-card .card-media { max-width: 90px; max-height: 90px; font-size: 4.5rem; }
+      .sign-item img { max-width: 80px; max-height: 80px; }
+      .sign-item span { font-size: 4.8rem; }
+      .word-item { font-size: 1.8rem; padding: 8px 18px; }
+      .action-btn { padding: 10px 20px; font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mode-switch">
+  <div class="mode-btn" id="modeDeaf">🧏 聋哑人入口</div>
+  <div class="mode-btn" id="modeNormal">🗣️ 普通人入口</div>
+</div>
+
+<div class="search-area">
+  <span class="search-icon">🔍</span>
+  <input type="text" class="search-input" id="searchInput" placeholder="搜词… 比如 高兴, 谢谢" autocomplete="off">
+  <button class="clear-search" id="clearSearchBtn" aria-label="清除">✖</button>
+</div>
+<div id="suggestionsBox" class="suggestions hidden"></div>
+
+<div class="quick-links" id="quickLinks">
+  <button class="quick-link" data-word="你好">👋 你好</button>
+  <button class="quick-link" data-word="谢谢">🙏 谢谢</button>
+  <button class="quick-link" data-word="对不起">😔 对不起</button>
+  <button class="quick-link" data-word="帮助">🆘 帮助</button>
+  <button class="quick-link" data-word="吃饭">🍚 吃饭</button>
+  <button class="quick-link" data-word="喝水">💧 喝水</button>
+</div>
+
+<div class="display-area">
+  <div id="deafDisplay">👆 点击手语图片</div>
+  <div id="normalSignsDisplay" class="normal-signs-area hidden"></div>
+  <div id="normalWordsDisplay" class="normal-words-area hidden"></div>
+</div>
+
+<div class="selected-word-panel">
+  <div class="panel-title">🔍 当前选中 · 手语详情</div>
+  <div class="current-word-content" id="currentWordPanel">
+    <div id="currentWordImg"><span class="placeholder-tip">—</span></div>
+    <div id="currentWordText" class="placeholder-tip">点击词语/卡片查看</div>
+  </div>
+</div>
+
+<div class="action-bar">
+  <div class="action-left">
+    <button class="action-btn" id="favoriteBtn">⭐ 常用</button>
+  </div>
+  <div class="action-right">
+    <button class="action-btn" id="clearBtn">🗑️ 清空句子</button>
+    <button class="action-btn" id="clearMemoryBtn">🧹 清空记忆</button>
+  </div>
+</div>
+
+<div class="category-tabs" id="categoryTabs"></div>
+<div id="cardContainer" class="card-grid"></div>
+<div class="info-text" id="modeHint">请先选择上方入口 (默认聋哑人模式)</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- 特殊图片集合（包含“大”“小”改为图片）----------
+    var teShuCiSet = new Set([
+      "你","我","他","我们","大家","自己","男","女","遵守","营养","善良","飞跃","好转","潇洒","传染","良心","规则","受不了",
+      "今天","昨天","明天","前天","后天","大后天","大前天","视频","手语","证明","世界","翻译","谢谢","不是","是","算了","没有","不行","有","用","属于",
+      "敬礼","称赞","劳驾","再见","等候","对不起","抱歉","原谅","麻烦","辣","咸","苦","甜","酸","涩","偶像","胡说八道吧","感恩","不听话","顽固",
+      "强迫","假冒","夸张","笨","滚","酷","活泼","猪","呆","每","帅","饱经沧桑","一般","命运","故事","信任","历史","没事","运气","大方","期待",
+      "聪明","爽快","完了","馋","草率","隐瞒","不知道","荒唐","报仇","乏力","自立更生","消遣","抵赖","错误","包括","认真","嘲弄","威严","倔强",
+      "拖拉","处罚","鲜艳","勾结","国家","清醒","玩","谁","梦想","会","但是","颤抖","尽力","人","禁止","每周","时代","一刹那","断绝",
+      "大", "小"     // 新增：大小使用手语图片，不再用emoji
+    ]);
+
+    // 基础分类（已优化emoji）
+    var baseCategories = [
+      {name:"人称代词", words:[{chinese:"我",emoji:"👤"},{chinese:"你",emoji:"👉"},{chinese:"他",emoji:"👨"},{chinese:"她",emoji:"👩"},{chinese:"它",emoji:"🐾"},{chinese:"我们",emoji:"👥"},{chinese:"你们",emoji:"👥👉"},{chinese:"他们",emoji:"👥👨"}]},
+      {name:"动词", words:[{chinese:"吃",emoji:"🍽️"},{chinese:"喝",emoji:"🥤"},{chinese:"走",emoji:"🚶"},{chinese:"看",emoji:"👀"},{chinese:"听",emoji:"👂"},{chinese:"说",emoji:"🗣️"},{chinese:"问",emoji:"❓"},{chinese:"答",emoji:"💬"},{chinese:"买",emoji:"🛒"},{chinese:"卖",emoji:"💰"},{chinese:"去",emoji:"➡️"},{chinese:"来",emoji:"⬅️"},{chinese:"坐",emoji:"🪑"},{chinese:"站",emoji:"🧍"},{chinese:"跑",emoji:"🏃"},{chinese:"跳",emoji:"🤸"},{chinese:"拿",emoji:"✋"},{chinese:"放",emoji:"📦"},{chinese:"开",emoji:"🔛"},{chinese:"关",emoji:"🔒"},{chinese:"洗",emoji:"🧼"},{chinese:"睡",emoji:"😴"}]},
+      {name:"食物", words:[{chinese:"米饭",emoji:"🍚"},{chinese:"面条",emoji:"🍜"},{chinese:"面包",emoji:"🍞"},{chinese:"牛奶",emoji:"🥛"},{chinese:"水",emoji:"💧"},{chinese:"苹果",emoji:"🍎"},{chinese:"香蕉",emoji:"🍌"},{chinese:"肉",emoji:"🥩"},{chinese:"鱼",emoji:"🐟"},{chinese:"鸡蛋",emoji:"🥚"},{chinese:"菜",emoji:"🥬"},{chinese:"汤",emoji:"🍲"},{chinese:"咖啡",emoji:"☕"},{chinese:"茶",emoji:"🍵"},{chinese:"糖",emoji:"🍬"}]},
+      {name:"动物", words:[{chinese:"猫",emoji:"🐱"},{chinese:"狗",emoji:"🐶"},{chinese:"鸟",emoji:"🐦"},{chinese:"鱼",emoji:"🐟"},{chinese:"牛",emoji:"🐮"},{chinese:"羊",emoji:"🐑"},{chinese:"马",emoji:"🐴"},{chinese:"猪",emoji:"🐷"},{chinese:"鸡",emoji:"🐔"},{chinese:"鸭",emoji:"🦆"},{chinese:"兔",emoji:"🐰"}]},
+      {name:"物品", words:[{chinese:"衣服",emoji:"👕"},{chinese:"鞋子",emoji:"👟"},{chinese:"帽子",emoji:"🧢"},{chinese:"手机",emoji:"📱"},{chinese:"电脑",emoji:"💻"},{chinese:"电视",emoji:"📺"},{chinese:"桌子",emoji:"🪑"},{chinese:"椅子",emoji:"🪑"},{chinese:"床",emoji:"🛏️"},{chinese:"门",emoji:"🚪"},{chinese:"窗",emoji:"🪟"},{chinese:"灯",emoji:"💡"},{chinese:"书",emoji:"📚"},{chinese:"笔",emoji:"✒️"}]},
+      {name:"场所", words:[{chinese:"家",emoji:"🏠"},{chinese:"学校",emoji:"🏫"},{chinese:"医院",emoji:"🏥"},{chinese:"商店",emoji:"🏪"},{chinese:"超市",emoji:"🛒"},{chinese:"公园",emoji:"🌳"},{chinese:"餐厅",emoji:"🍽️"},{chinese:"车站",emoji:"🚏"},{chinese:"机场",emoji:"✈️"}]},
+      {name:"时间", words:[{chinese:"今天",emoji:"📅"},{chinese:"明天",emoji:"🌅"},{chinese:"昨天",emoji:"🌙"},{chinese:"早上",emoji:"🌞"},{chinese:"中午",emoji:"☀️"},{chinese:"晚上",emoji:"🌛"},{chinese:"小时",emoji:"⏰"},{chinese:"分钟",emoji:"⏱️"},{chinese:"现在",emoji:"🕐"}]},
+      {name:"数字", words:[{chinese:"0",emoji:"0️⃣"},{chinese:"1",emoji:"1️⃣"},{chinese:"2",emoji:"2️⃣"},{chinese:"3",emoji:"3️⃣"},{chinese:"4",emoji:"4️⃣"},{chinese:"5",emoji:"5️⃣"},{chinese:"6",emoji:"6️⃣"},{chinese:"7",emoji:"7️⃣"},{chinese:"8",emoji:"8️⃣"},{chinese:"9",emoji:"9️⃣"},{chinese:"10",emoji:"🔟"}]},
+      {name:"颜色", words:[{chinese:"红",emoji:"🔴"},{chinese:"黄",emoji:"🟡"},{chinese:"蓝",emoji:"🔵"},{chinese:"绿",emoji:"🟢"},{chinese:"黑",emoji:"⚫"},{chinese:"白",emoji:"⚪"},{chinese:"紫",emoji:"🟣"},{chinese:"橙",emoji:"🟠"},{chinese:"粉",emoji:"🌸"}]},
+      {name:"情感", words:[{chinese:"高兴",emoji:"😊"},{chinese:"伤心",emoji:"😢"},{chinese:"生气",emoji:"😠"},{chinese:"害怕",emoji:"😨"},{chinese:"惊讶",emoji:"😲"},{chinese:"害羞",emoji:"😳"}]},
+      {name:"社交", words:[{chinese:"你好",emoji:"👋"},{chinese:"再见",emoji:"🙋"},{chinese:"谢谢",emoji:"🙏"},{chinese:"对不起",emoji:"😔"},{chinese:"没关系",emoji:"👍"},{chinese:"请",emoji:"🤲"},{chinese:"帮助",emoji:"🆘"}]},
+      {name:"交通", words:[{chinese:"车",emoji:"🚗"},{chinese:"公交车",emoji:"🚌"},{chinese:"地铁",emoji:"🚇"},{chinese:"飞机",emoji:"✈️"},{chinese:"火车",emoji:"🚆"},{chinese:"自行车",emoji:"🚲"},{chinese:"出租车",emoji:"🚕"},{chinese:"红绿灯",emoji:"🚦"}]},
+      {name:"医疗", words:[{chinese:"医生",emoji:"👨‍⚕️"},{chinese:"护士",emoji:"👩‍⚕️"},{chinese:"药",emoji:"💊"},{chinese:"医院",emoji:"🏥"},{chinese:"感冒",emoji:"🤧"},{chinese:"发烧",emoji:"🌡️"},{chinese:"头疼",emoji:"🤕"},{chinese:"牙疼",emoji:"🦷"},{chinese:"打针",emoji:"💉"}]},
+      {name:"家庭", words:[{chinese:"爸爸",emoji:"👨"},{chinese:"妈妈",emoji:"👩"},{chinese:"哥哥",emoji:"👦"},{chinese:"弟弟",emoji:"🧒"},{chinese:"姐姐",emoji:"👧"},{chinese:"妹妹",emoji:"🧒"},{chinese:"爷爷",emoji:"👴"},{chinese:"奶奶",emoji:"👵"},{chinese:"孩子",emoji:"🧸"}]},
+      {name:"疑问", words:[{chinese:"谁",emoji:"🫵"},{chinese:"什么",emoji:"❓"},{chinese:"哪里",emoji:"📍"},{chinese:"为什么",emoji:"🤔"},{chinese:"怎么",emoji:"❓"},{chinese:"多少",emoji:"🔢"}]},
+      {name:"形容词", words:[{chinese:"大",emoji:"🐘"},{chinese:"小",emoji:"🐭"},{chinese:"多",emoji:"📈"},{chinese:"少",emoji:"📉"},{chinese:"好",emoji:"👍"},{chinese:"坏",emoji:"👎"},{chinese:"快",emoji:"⚡"},{chinese:"慢",emoji:"🐢"},{chinese:"热",emoji:"🔥"},{chinese:"冷",emoji:"❄️"}]},
+      {name:"职业", words:[{chinese:"老师",emoji:"👩‍🏫"},{chinese:"学生",emoji:"🧑‍🎓"},{chinese:"警察",emoji:"👮"},{chinese:"工人",emoji:"👷"},{chinese:"农民",emoji:"👨‍🌾"}]},
+      {name:"自然", words:[{chinese:"太阳",emoji:"☀️"},{chinese:"月亮",emoji:"🌙"},{chinese:"星星",emoji:"⭐"},{chinese:"风",emoji:"🌬️"},{chinese:"雨",emoji:"☔"},{chinese:"云",emoji:"☁️"},{chinese:"山",emoji:"⛰️"},{chinese:"水",emoji:"💧"},{chinese:"火",emoji:"🔥"}]}
+    ];
+
+    // 额外补充分类 (动词补充已合并，代词已合并)
+    var extraCategories = [
+      {name:"形容词补充", words:["清醒","威严","倔强","鲜艳","认真","大方","聪明","饱经沧桑","笨","酷","活泼","呆","美","帅","胡说八道","辣","咸","苦","甜","酸","涩","潇洒","善良","荒唐","乏力","爽快"]},
+      {name:"名词补充", words:["人","时代","一刹那","国家","命运","故事","历史","运气","偶像","视频","手语","世界","营养","生活","恋爱","对象","结婚","离婚"]}
+    ];
+
+    // 合并动词补充和代词补充到基础分类
+    var verbSupplementWords = ["颤抖","尽力","禁止","断绝","玩","旅游","会","拖拉","勾结","抵赖","嘲弄","草率","隐瞒","不知道","荒唐","报仇","乏力","期待","爽快","完了","馋","滚","强迫","假冒","夸张","谢谢","敬礼","称赞","劳驾","再见","等候","对不起","抱歉","原谅","麻烦","用","属于","证明","翻译","遵循","飞跃","好转","自力更生","包括","信任","感恩","不听话","顽固"];
+    var pronounSupplementWords = ["你","我","他","我们","大家","自己"];
+
+    function mergeWords(catName, newWords) {
+      for(var i=0; i<baseCategories.length; i++) {
+        if(baseCategories[i].name === catName) {
+          var existing = baseCategories[i].words;
+          for(var w=0; w<newWords.length; w++) {
+            var wordStr = newWords[w];
+            var exists = false;
+            for(var e=0; e<existing.length; e++) if(existing[e].chinese === wordStr) { exists = true; break; }
+            if(!exists) existing.push({chinese: wordStr, emoji: "🖼️"});
+          }
+          break;
+        }
+      }
+    }
+    mergeWords("动词", verbSupplementWords);
+    mergeWords("人称代词", pronounSupplementWords);
+
+    var finalCategories = JSON.parse(JSON.stringify(baseCategories));
+    function findCatIndex(name) {
+      for(var i=0; i<finalCategories.length; i++) if(finalCategories[i].name === name) return i;
+      return -1;
+    }
+    for(var e=0; e<extraCategories.length; e++) {
+      var cat = extraCategories[e];
+      var idx = findCatIndex(cat.name);
+      if(idx !== -1) {
+        var oldWords = finalCategories[idx].words;
+        for(var w=0; w<cat.words.length; w++) {
+          var wordStr = cat.words[w];
+          var exists = false;
+          for(var ow=0; ow<oldWords.length; ow++) if(oldWords[ow].chinese === wordStr) { exists = true; break; }
+          if(!exists) oldWords.push({chinese: wordStr, emoji: "🖼️"});
+        }
+      } else {
+        var newWords = [];
+        for(var w=0; w<cat.words.length; w++) newWords.push({chinese: cat.words[w], emoji:"🖼️"});
+        finalCategories.push({name: cat.name, words: newWords});
+      }
+    }
+    var categories = finalCategories;
+
+    // 分类图标映射
+    var categoryIconMap = {
+      "人称代词": "👥", "动词": "✊", "食物": "🍜", "动物": "🐕", "物品": "📦",
+      "场所": "🏢", "颜色": "🎨", "情感": "😊", "社交": "🤝", "交通": "🚌",
+      "医疗": "🏥", "家庭": "🏠", "疑问": "❓", "职业": "👔", "自然": "🌿",
+      "形容词": "📏", "形容词补充": "✨", "名词补充": "📖", "数字": "🔢", "时间": "⏰"
+    };
+
+    // 搜索索引
+    var searchIndex = [];
+    for(var i=0; i<categories.length; i++) {
+      var c = categories[i];
+      for(var j=0; j<c.words.length; j++) {
+        searchIndex.push({ word: c.words[j].chinese, catName: c.name, catIdx: i, wordIdx: j });
+      }
+    }
+
+    // ---------- 双文件夹 fallback 图片辅助函数 ----------
+    // 生成带 fallback 的 img 标签，优先 images1，失败则尝试 images2
+    function getImageHtmlWithFallback(word, className, styleAttr) {
+      var encoded = encodeURIComponent(word);
+      var classStr = className ? 'class="'+className+'"' : '';
+      var styleStr = styleAttr ? 'style="'+styleAttr+'"' : '';
+      // onerror 中先禁止自身再换 src，避免循环
+      return '<img src="images1/'+encoded+'.jpg" '+classStr+' '+styleStr+' alt="'+word+'" onerror="this.onerror=null; this.src=\'images2/'+encoded+'.jpg\';">';
+    }
+
+    // 纯视觉大图（普通人模式上半部分）同样使用 fallback
+    function getPureVisual(word) {
+      if(teShuCiSet.has(word)) {
+        return getImageHtmlWithFallback(word, '', 'max-width:110px; max-height:110px; object-fit:contain;');
+      } else {
+        var em = '🤟';
+        for(var i=0; i<categories.length; i++) {
+          var found = categories[i].words.find(function(w){ return w.chinese === word; });
+          if(found && found.emoji && found.emoji!=='🖼️') { em = found.emoji; break; }
+        }
+        return '<span style="font-size:6rem;">'+ em +'</span>';
+      }
+    }
+
+    // 本地存储
+    var usageMap = new Map();
+    var STORAGE_KEY = 'deaf_usage_student';
+    function loadUsage() {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      if(stored) {
+        try { var obj = JSON.parse(stored); for(var k in obj) usageMap.set(k, {count: obj[k].count}); } catch(e){}
+      }
+    }
+    function saveUsage() {
+      var plain = {};
+      usageMap.forEach(function(v,k){ plain[k] = {count: v.count}; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(plain));
+    }
+    function recordUsage(word) {
+      if(currentMode !== 'deaf') return;
+      if(usageMap.has(word)) usageMap.get(word).count++;
+      else usageMap.set(word, {count:1});
+      saveUsage();
+      if(currentCategory === categories.length) renderCards();
+    }
+    function clearMemory() {
+      usageMap.clear();
+      saveUsage();
+      if(currentCategory === categories.length) renderCards();
+    }
+
+    var currentMode = 'deaf';
+    var currentCategory = 0;
+    var deafSentence = [];
+    var normalSentence = [];
+    var lastClickedWord = null;
+
+    // DOM
+    var btnDeaf = document.getElementById('modeDeaf');
+    var btnNorm = document.getElementById('modeNormal');
+    var dispDeaf = document.getElementById('deafDisplay');
+    var normalSignsDiv = document.getElementById('normalSignsDisplay');
+    var normalWordsDiv = document.getElementById('normalWordsDisplay');
+    var modeHint = document.getElementById('modeHint');
+    var tabsDiv = document.getElementById('categoryTabs');
+    var cardDiv = document.getElementById('cardContainer');
+    var clearBtn = document.getElementById('clearBtn');
+    var clearMemBtn = document.getElementById('clearMemoryBtn');
+    var favoriteBtn = document.getElementById('favoriteBtn');
+    var searchInput = document.getElementById('searchInput');
+    var suggBox = document.getElementById('suggestionsBox');
+    var clearSearch = document.getElementById('clearSearchBtn');
+    var quickLinks = document.querySelectorAll('.quick-link');
+    var currentWordImgDiv = document.getElementById('currentWordImg');
+    var currentWordTextSpan = document.getElementById('currentWordText');
+
+    function updateMainDisplay() {
+      if(currentMode === 'deaf') {
+        dispDeaf.classList.remove('hidden');
+        normalSignsDiv.classList.add('hidden');
+        normalWordsDiv.classList.add('hidden');
+        dispDeaf.innerText = deafSentence.length ? deafSentence.join(' ') : '👆 点击手语图片';
+      } else {
+        dispDeaf.classList.add('hidden');
+        normalSignsDiv.classList.remove('hidden');
+        normalWordsDiv.classList.remove('hidden');
+        if(normalSentence.length === 0) {
+          normalSignsDiv.innerHTML = '<div class="empty-hint">🖼️ 点击词语，大图手语显示在这里</div>';
+          normalWordsDiv.innerHTML = '<div class="empty-hint">📝 已选词语将显示在此处</div>';
+        } else {
+          var signsHtml = '', wordsHtml = '';
+          for(var i=0; i<normalSentence.length; i++) {
+            var w = normalSentence[i];
+            signsHtml += '<div class="sign-item">' + getPureVisual(w) + '</div>';
+            wordsHtml += '<div class="word-item">' + w + '</div>';
+          }
+          normalSignsDiv.innerHTML = signsHtml;
+          normalWordsDiv.innerHTML = wordsHtml;
+        }
+      }
+    }
+
+    function renderCurrentWordPanel() {
+      if(!lastClickedWord) {
+        currentWordImgDiv.innerHTML = '<span class="placeholder-tip">—</span>';
+        currentWordTextSpan.textContent = '点击词语/卡片查看手语';
+        currentWordTextSpan.className = 'placeholder-tip';
+        return;
+      }
+      var word = lastClickedWord;
+      if(currentMode === 'deaf') {
+        var imgHtml = '';
+        if(teShuCiSet.has(word)) {
+          imgHtml = getImageHtmlWithFallback(word, '', 'max-width:130px; max-height:130px; object-fit:contain;');
+        } else {
+          var emoji = '🤟';
+          for(var i=0; i<categories.length; i++) {
+            var f = categories[i].words.find(function(w){ return w.chinese === word; });
+            if(f && f.emoji && f.emoji!=='🖼️') { emoji = f.emoji; break; }
+          }
+          imgHtml = '<span class="current-word-emoji">'+ emoji +'</span>';
+        }
+        currentWordImgDiv.innerHTML = imgHtml;
+        currentWordTextSpan.textContent = word + '  (手语)';
+        currentWordTextSpan.className = '';
+      } else {
+        currentWordImgDiv.innerHTML = '';
+        currentWordTextSpan.textContent = '📝 ' + word;
+      }
+    }
+
+    function clearSentence() {
+      if(currentMode === 'deaf') deafSentence = [];
+      else normalSentence = [];
+      updateMainDisplay();
+    }
+
+    function handleWordClick(word) {
+      if(!currentMode) return;
+      if(currentMode === 'deaf') {
+        deafSentence.push(word);
+        recordUsage(word);
+      } else {
+        normalSentence.push(word);
+      }
+      updateMainDisplay();
+      lastClickedWord = word;
+      renderCurrentWordPanel();
+    }
+
+    function renderTabs() {
+      var html = '';
+      for(var i=0; i<categories.length; i++) {
+        var cat = categories[i];
+        var icon = categoryIconMap[cat.name] || '📁';
+        var activeClass = (currentCategory !== categories.length && currentCategory === i) ? 'active' : '';
+        html += '<div class="cat-btn '+ activeClass +'" data-idx="'+i+'"><span>'+icon+'</span> '+cat.name+'</div>';
+      }
+      tabsDiv.innerHTML = html;
+      var btns = tabsDiv.querySelectorAll('.cat-btn');
+      for(var b=0; b<btns.length; b++) {
+        btns[b].onclick = function() {
+          var idx = parseInt(this.getAttribute('data-idx'), 10);
+          if(!isNaN(idx) && idx !== currentCategory) {
+            currentCategory = idx;
+            renderTabs();
+            renderCards();
+            updateFavoriteBtnActive(false);
+          }
+        };
+      }
+    }
+
+    function updateFavoriteBtnActive(isActive) {
+      if(isActive) favoriteBtn.classList.add('active');
+      else favoriteBtn.classList.remove('active');
+    }
+
+    // 卡片内的图片展示 also 双文件夹
+    function getDisplayForWord(word, className) {
+      if(teShuCiSet.has(word)) {
+        return getImageHtmlWithFallback(word, className, 'max-width:110px; max-height:110px; object-fit:contain;');
+      } else {
+        var em = '🤟';
+        for(var i=0; i<categories.length; i++) {
+          var found = categories[i].words.find(function(w){ return w.chinese === word; });
+          if(found && found.emoji && found.emoji!=='🖼️') { em = found.emoji; break; }
+        }
+        return '<span class="'+ (className||'') +'" style="font-size:5rem;">'+ em +'</span>';
+      }
+    }
+
+    function renderCards() {
+      if(currentCategory === categories.length) {
+        var arr = [];
+        usageMap.forEach(function(v, w){ arr.push({word:w, count:v.count}); });
+        arr.sort(function(a,b){ return b.count - a.count; });
+        arr = arr.slice(0,30);
+        if(arr.length === 0) {
+          cardDiv.innerHTML = '<div style="text-align:center; font-size:2rem; padding:40px; color:#666;">⭐ 暂无常用词，点其他词语后自动记录</div>';
+          return;
+        }
+        var h = '';
+        for(var i=0; i<arr.length; i++) {
+          var w = arr[i].word;
+          h += '<div class="hand-card" data-word="'+ w +'">'+ getDisplayForWord(w, 'card-media') +'<div class="word">'+ w +'</div></div>';
+        }
+        cardDiv.innerHTML = h;
+      } else {
+        var cat = categories[currentCategory];
+        var h = '';
+        for(var j=0; j<cat.words.length; j++) {
+          var w = cat.words[j].chinese;
+          h += '<div class="hand-card" data-word="'+ w +'">'+ getDisplayForWord(w, 'card-media') +'<div class="word">'+ w +'</div></div>';
+        }
+        cardDiv.innerHTML = h;
+      }
+      var cards = cardDiv.querySelectorAll('.hand-card');
+      for(var c=0; c<cards.length; c++) {
+        cards[c].onclick = function() {
+          var word = this.getAttribute('data-word');
+          handleWordClick(word);
+        };
+      }
+    }
+
+    function jumpToWord(catIdx, wordIdx) {
+      if(catIdx !== currentCategory) {
+        if(catIdx === categories.length) { currentCategory = categories.length; updateFavoriteBtnActive(true); }
+        else { currentCategory = catIdx; updateFavoriteBtnActive(false); }
+        renderTabs(); renderCards();
+      }
+      setTimeout(function() {
+        var targetWord = searchIndex.find(function(it){ return it.catIdx===catIdx && it.wordIdx===wordIdx; })?.word;
+        if(targetWord) {
+          var card = document.querySelector('.hand-card[data-word="'+ targetWord +'"]');
+          if(card) { card.scrollIntoView({behavior:'smooth', block:'center'}); card.classList.add('highlight-card'); setTimeout(function(){ card.classList.remove('highlight-card'); },1000); }
+        }
+      }, 80);
+    }
+
+    function doSearch(query) {
+      if(!query.trim()) { suggBox.classList.add('hidden'); return; }
+      var q = query.trim().toLowerCase();
+      var matched = searchIndex.filter(function(it){ return it.word.toLowerCase().includes(q); }).slice(0,8);
+      if(matched.length===0) { suggBox.classList.add('hidden'); return; }
+      suggBox.classList.remove('hidden');
+      var html = '';
+      for(var i=0; i<matched.length; i++) {
+        var m = matched[i];
+        html += '<div class="suggestion-item" data-cat="'+ m.catIdx +'" data-widx="'+ m.wordIdx +'" data-word="'+ m.word +'">'+
+                  getDisplayForWord(m.word, 'sug-media') +
+                  '<span class="sug-word">'+ m.word +'</span><span class="sug-category">'+ m.catName +'</span></div>';
+      }
+      suggBox.innerHTML = html;
+      var items = suggBox.querySelectorAll('.suggestion-item');
+      for(var j=0; j<items.length; j++) {
+        items[j].onclick = function() {
+          var catIdx = parseInt(this.dataset.cat);
+          var wordIdx = parseInt(this.dataset.widx);
+          var w = this.dataset.word;
+          jumpToWord(catIdx, wordIdx);
+          handleWordClick(w);
+          searchInput.value = '';
+          suggBox.classList.add('hidden');
+        };
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      deafSentence = []; normalSentence = [];
+      lastClickedWord = null;
+      currentCategory = 0;
+      updateFavoriteBtnActive(false);
+      if(mode === 'deaf') {
+        btnDeaf.classList.add('active'); btnNorm.classList.remove('active');
+        modeHint.innerText = '🧏 聋哑人模式 · 点击手语卡片组句';
+      } else {
+        btnNorm.classList.add('active'); btnDeaf.classList.remove('active');
+        modeHint.innerText = '🗣️ 普通人模式 · 上方大图手语 / 下方词语对照';
+      }
+      renderTabs();
+      renderCards();
+      updateMainDisplay();
+      renderCurrentWordPanel();
+    }
+
+    function toggleFavorite() {
+      if(currentCategory === categories.length) {
+        currentCategory = 0;
+        updateFavoriteBtnActive(false);
+      } else {
+        currentCategory = categories.length;
+        updateFavoriteBtnActive(true);
+      }
+      renderTabs();
+      renderCards();
+    }
+
+    function init() {
+      loadUsage();
+      renderTabs();
+      renderCards();
+      setMode('deaf');
+      favoriteBtn.onclick = toggleFavorite;
+      btnDeaf.onclick = function(){ setMode('deaf'); };
+      btnNorm.onclick = function(){ setMode('normal'); };
+      clearBtn.onclick = function(){ clearSentence(); };
+      clearMemBtn.onclick = function(){ if(confirm('确定清空常用词记忆吗？')) clearMemory(); };
+      searchInput.oninput = function(){ doSearch(this.value); };
+      clearSearch.onclick = function(){ searchInput.value=''; suggBox.classList.add('hidden'); };
+      for(var i=0; i<quickLinks.length; i++) {
+        quickLinks[i].onclick = function() {
+          var w = this.getAttribute('data-word');
+          if(!currentMode) return;
+          handleWordClick(w);
+        };
+      }
+      document.addEventListener('click', function(e) {
+        if(!searchInput.contains(e.target) && !suggBox.contains(e.target)) suggBox.classList.add('hidden');
+      });
+    }
+    init();
+  })();
+</script>
+</body>
+</html>

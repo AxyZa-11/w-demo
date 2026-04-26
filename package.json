@@ -1,0 +1,20 @@
+{
+  "name": "sign-language-translator",
+  "version": "1.0.0",
+  "description": "手语沟通板应用",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx http-server -p 3000 -c-1",
+    "dev": "npx http-server -p 3000 -c-1"
+  },
+  "keywords": [
+    "sign-language",
+    "translator",
+    "deaf"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

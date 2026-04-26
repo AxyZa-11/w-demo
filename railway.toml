@@ -1,0 +1,11 @@
+# Railway configuration file
+
+[build]
+buildCommand = "npm install"
+startCommand = "npm start"
+
+[env]
+PORT = 3000
+
+[deploy]
+env = "production"
